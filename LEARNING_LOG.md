@@ -22,3 +22,10 @@
 - Real fix: changed the Dockerfile so packages get installed into the restricted user's own folder instead of root's folder, so there's no locked door in the way.
 - Separately hit `failed to connect to the docker API` — this just meant Docker Desktop wasn't open/running in the background. Fixed by opening Docker Desktop and waiting for the whale icon to stop loading.
 - Rebuilt and ran again — worked. Confirmed same JSON response at localhost:5000, now running inside a container instead of directly on my laptop.
+
+## Day 3 — Deployed to Kubernetes locally with Minikube
+- Installed Minikube (local, free Kubernetes) and kubectl (command-line tool to control it).
+- Hit "minikube not recognized" — a stale terminal not picking up the PATH update; fixed with a full laptop restart.
+- Started a local cluster with `minikube start`, deployed the app with `kubectl apply -f k8s/deployment.yaml` — created a Deployment (2 running app copies), a Service, and a HorizontalPodAutoscaler.
+- Viewed the app with `minikube service devops-portfolio-service` — Minikube opened a tunnel from the cluster to my laptop and the JSON response loaded in the browser.
+- Tested Kubernetes' self-healing: ran `kubectl delete pod devops-portfolio-app-c76f4ff54-s54km` — the pod was deleted, and Kubernetes automatically created a brand new one (`devops-portfolio-app-c76f4ff54-knlq2`) within seconds, with no manual action, to keep the replica count at 2.
