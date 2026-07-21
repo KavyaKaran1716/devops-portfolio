@@ -7,10 +7,18 @@
 - Fixed by running `python -m pip install -r requirements.txt` to force pip and python to use the same environment.
 - Ran the app with `python main.py`, confirmed it working at http://localhost:5000 — saw a JSON response with a greeting, hostname, and timestamp.
 
-
 ## Day 2 — Fixed CI/CD pipeline
 - Pushed code, GitHub Actions pipeline ran automatically but failed.
 - Fix 1: Docker image tag failed because GitHub username had capital letters (Docker requires lowercase repo names) — added a step to lowercase it.
 - Fix 2: Hit a YAML syntax error (missing space/indentation after a `-`) — fixed formatting.
 - Fix 3: Pipeline was denied permission to publish the package — fixed by enabling "Read and write permissions" under repo Settings → Actions → General.
 - Pipeline now runs green: lints, tests, builds the Docker image, scans it, and publishes it to GitHub Container Registry automatically on every push.
+
+## Day 2 — Put the app in a Docker container
+- A container is just a way to package the app so it runs the same on any computer, not just mine. Docker is the tool that builds and runs containers.
+- Ran `docker build -t my-portfolio-app .` to build the container, then `docker run -p 5000:5000 my-portfolio-app` to run it.
+- Got `Permission denied` trying to start the app inside the container — the Dockerfile runs the app as a safer, restricted user (not the all-powerful "root" user, which is good security practice), but that restricted user wasn't allowed to touch the folder holding the installed packages yet.
+- First fix attempt didn't work — turns out the folder itself (`/root`) is locked so only root can even enter it, no matter who owns the files inside.
+- Real fix: changed the Dockerfile so packages get installed into the restricted user's own folder instead of root's folder, so there's no locked door in the way.
+- Separately hit `failed to connect to the docker API` — this just meant Docker Desktop wasn't open/running in the background. Fixed by opening Docker Desktop and waiting for the whale icon to stop loading.
+- Rebuilt and ran again — worked. Confirmed same JSON response at localhost:5000, now running inside a container instead of directly on my laptop.
