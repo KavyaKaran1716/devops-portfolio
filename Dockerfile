@@ -1,4 +1,3 @@
-# Multi-stage build - keeps final image small (shows you understand image optimization)
 FROM python:3.12-slim AS builder
 
 WORKDIR /app
@@ -8,15 +7,18 @@ RUN pip install --no-cache-dir --user -r requirements.txt
 FROM python:3.12-slim
 WORKDIR /app
 
-# Copy only installed packages from builder stage (small final image)
-COPY --from=builder /root/.local /root/.local
+# Create the non-root user FIRST, so its home folder exists
+RUN useradd -m appuser
+
+# Copy installed packages into appuser's own home folder (not /root)
+COPY --from=builder /root/.local /home/appuser/.local
 COPY app/ .
 
-ENV PATH=/root/.local/bin:$PATH
+ENV PATH=/home/appuser/.local/bin:$PATH
 ENV PYTHONUNBUFFERED=1
 
-# Run as non-root user (security best practice)
-RUN useradd -m appuser && chown -R appuser /app
+# Now app files and the package folder both belong to appuser
+RUN chown -R appuser /app /home/appuser/.local
 USER appuser
 
 EXPOSE 5000
